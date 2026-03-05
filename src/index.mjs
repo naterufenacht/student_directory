@@ -28,10 +28,14 @@ app.get('/api/students', (req, res) => {
 
 app.post('/api/students', (req, res) => {
 
+    if (!req.body) {
+        return res.status(400).json({ message: "Request body required" });
+    }
+
     const { username, course, module } = req.body;
 
     if (!username || !course || !module) {
-        return res.status(400).json({ message: "username, course, and module are required" });
+        return res.status(400).json({ message: "username, course and module are required" });
     }
 
     const newStudent = {
@@ -48,6 +52,35 @@ app.post('/api/students', (req, res) => {
 });
 
 //PUT
+
+app.put('/api/students/:id', (req, res) => {
+
+    const id = Number(req.params.id);
+
+    const index = mockStudents.findIndex(student => student.id === id);
+
+    if (index === -1) {
+        return res.status(404).json({ message: "Student not found" });
+    }
+
+    const { username, course, module } = req.body;
+
+    if (!username || !course || !module) {
+    return res.status(400).json({ message: "username, course and module are required" });
+    }
+
+    const updatedStudent = {
+        id,
+        username,
+        course,
+        module
+    };
+
+    mockStudents[index] = updatedStudent;
+
+    res.json(updatedStudent);
+
+});
 
 //PATCH
 
