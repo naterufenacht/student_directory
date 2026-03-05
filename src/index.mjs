@@ -6,6 +6,8 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+app.use(express.json()); //middleware for POST/PUT/PATCH
+
 const mockStudents = [
     {id:1, username:"jburns", course:"information technology", module:"A001"},
     {id:2, username:"rsmith", course:"political science", module:"C001"},
@@ -23,6 +25,27 @@ app.get('/api/students', (req, res) => {
 }); 
 
 //POST
+
+app.post('/api/students', (req, res) => {
+
+    const { username, course, module } = req.body;
+
+    if (!username || !course || !module) {
+        return res.status(400).json({ message: "username, course, and module are required" });
+    }
+
+    const newStudent = {
+        id: mockStudents.length + 1,
+        username,
+        course,
+        module
+    };
+
+    mockStudents.push(newStudent);
+
+    res.status(201).json(newStudent);
+
+});
 
 //PUT
 
