@@ -106,6 +106,26 @@ app.patch('/api/students/:id', (req, res) => {
 
 //DELETE
 
+app.delete('/api/students/:id', (req, res) => {
+
+    const id = Number(req.params.id);
+
+    const index = mockStudents.findIndex(student => student.id === id);
+
+    if (index === -1) {
+        return res.status(404).json({ message: "Student not found" });
+    }
+
+    const deletedStudent = mockStudents.splice(index, 1);
+
+    res.json(deletedStudent[0]);
+
+});
+
+app.use((req, res) => {
+  res.status(404).json({ message: "Route not found" });
+});
+
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
