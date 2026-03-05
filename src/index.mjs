@@ -84,6 +84,26 @@ app.put('/api/students/:id', (req, res) => {
 
 //PATCH
 
+app.patch('/api/students/:id', (req, res) => {
+
+    const id = Number(req.params.id);
+
+    const student = mockStudents.find(s => s.id === id);
+
+    if (!student) {
+        return res.status(404).json({ message: "Student not found" });
+    }
+
+    const { username, course, module } = req.body;
+
+    if (username !== undefined) student.username = username;
+    if (course !== undefined) student.course = course;
+    if (module !== undefined) student.module = module;
+
+    res.json(student);
+
+});
+
 //DELETE
 
 app.listen(PORT, () => {
