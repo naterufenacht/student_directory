@@ -21,8 +21,50 @@ const mockStudents = [
 //GET
 
 app.get('/api/students', (req, res) => {
-    res.json(mockStudents);
-}); 
+
+    const { name, course, module } = req.query;
+
+    let filteredStudents = mockStudents;
+
+    if (name) {
+        filteredStudents = filteredStudents.filter(student =>
+            student.username.toLowerCase().includes(username.toLowerCase())
+        );
+    }
+
+    if (course) {
+        filteredStudents = filteredStudents.filter(student =>
+            student.course.toLowerCase().includes(course.toLowerCase())
+        );
+    }
+
+    if (module) {
+        filteredStudents = filteredStudents.filter(student =>
+            student.module.toLowerCase().includes(module.toLowerCase())
+        );
+    }
+
+    res.json(filteredStudents);
+});
+
+
+app.get('/api/students/:id', (req, res) => {
+
+    const paramId = Number(req.params.id);
+
+    if (isNaN(paramId)) {
+        return res.status(400).json({ message: "Invalid student ID" });
+    }
+
+    const student = mockStudents.find(s => s.id === paramId);
+
+    if (!student) {
+        return res.status(404).json({ message: "Student not found" });
+    }
+
+    res.json(student);
+
+});
 
 //POST
 
@@ -122,10 +164,13 @@ app.delete('/api/students/:id', (req, res) => {
 
 });
 
+//global error handler
+
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
 
+//start server
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
