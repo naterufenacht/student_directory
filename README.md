@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <h1>Student Directory API</h1>
 
 <p>
