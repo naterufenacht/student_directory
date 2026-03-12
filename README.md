@@ -1,8 +1,7 @@
 <h1>ExpressJS Student Directory</h1>
-<h2>Tasks done in step009</h2>
+<h2>Tasks done in step010</h2>
 <ul>
-<li>Improved request validation for POST, PUT and PATCH routes</li>
-<li>Implemented query parameter validationnto ensure only valid sort fields are accepted</li>
-<li>Improved structure and formatting for better readability</li>
+<li>Improved usability by changing error messages and adding success messages</li>
+<li>Latest and current version of a working CRUD model</li>
 </ul>
-<p>For the next step switch to step009</p>
+<p>Switch to main for full README</p>

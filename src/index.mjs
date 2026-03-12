@@ -8,7 +8,6 @@ const PORT = process.env.PORT || 3001;
 
 app.use(express.json()); // middleware for POST/PUT/PATCH
 
-
 const mockStudents = [
   { id: 1, username: "jburns", course: "information technology", module: "A001" },
   { id: 2, username: "rsmith", course: "political science", module: "C001" },
@@ -19,6 +18,7 @@ const mockStudents = [
   { id: 7, username: "pmcdonald", course: "architecture", module: "B101" },
   { id: 8, username: "sfraser", course: "art", module: "A611" }
 ];
+
 
 // GET ALL STUDENTS
 
@@ -48,18 +48,15 @@ app.get("/api/students", (req, res) => {
   });
 
 
-  // Validate sort field
-
   const validSortFields = ["username", "course", "module"];
 
   if (sort && !validSortFields.includes(sort)) {
     return res.status(400).json({
-      message: "Sort must be username, course or module"
+      status: "error",
+      message: "You can only sort by username, course, or module"
     });
   }
 
-
-  // Sorting logic
 
   if (sort === "username") {
     filteredStudents.sort((a, b) =>
@@ -79,9 +76,14 @@ app.get("/api/students", (req, res) => {
     );
   }
 
-  res.json(filteredStudents);
+  res.json({
+    status: "success",
+    message: "Students retrieved successfully",
+    data: filteredStudents
+  });
 
 });
+
 
 // GET STUDENT BY ID
 
@@ -90,18 +92,29 @@ app.get("/api/students/:id", (req, res) => {
   const paramId = Number(req.params.id);
 
   if (isNaN(paramId)) {
-    return res.status(400).json({ message: "Invalid student ID" });
+    return res.status(400).json({
+      status: "error",
+      message: "Student ID must be a number"
+    });
   }
 
   const student = mockStudents.find((s) => s.id === paramId);
 
   if (!student) {
-    return res.status(404).json({ message: "Student not found" });
+    return res.status(404).json({
+      status: "error",
+      message: `No student found with ID ${paramId}`
+    });
   }
 
-  res.json(student);
+  res.json({
+    status: "success",
+    message: "Student found",
+    data: student
+  });
 
 });
+
 
 // POST
 
@@ -111,13 +124,15 @@ app.post("/api/students", (req, res) => {
 
   if (!username || !course || !module) {
     return res.status(400).json({
-      message: "username, course and module are required"
+      status: "error",
+      message: "Please provide username, course, and module"
     });
   }
 
   if (typeof username !== "string") {
     return res.status(400).json({
-      message: "Username must be a string"
+      status: "error",
+      message: "Username must be text"
     });
   }
 
@@ -125,7 +140,8 @@ app.post("/api/students", (req, res) => {
 
   if (!modulePattern.test(module)) {
     return res.status(400).json({
-      message: "Module must follow format like A001"
+      status: "error",
+      message: "Module must look like A001 (one letter and three numbers)"
     });
   }
 
@@ -140,9 +156,14 @@ app.post("/api/students", (req, res) => {
 
   mockStudents.push(newStudent);
 
-  res.status(201).json(newStudent);
+  res.status(201).json({
+    status: "success",
+    message: "Student created successfully",
+    data: newStudent
+  });
 
 });
+
 
 // PUT
 
@@ -151,7 +172,10 @@ app.put("/api/students/:id", (req, res) => {
   const id = Number(req.params.id);
 
   if (isNaN(id)) {
-    return res.status(400).json({ message: "Invalid student ID" });
+    return res.status(400).json({
+      status: "error",
+      message: "Student ID must be a number"
+    });
   }
 
   const { username, course, module } = req.body;
@@ -162,7 +186,8 @@ app.put("/api/students/:id", (req, res) => {
     typeof module !== "string"
   ) {
     return res.status(400).json({
-      message: "username, course and module must be strings"
+      status: "error",
+      message: "Username, course, and module must all be text"
     });
   }
 
@@ -171,7 +196,10 @@ app.put("/api/students/:id", (req, res) => {
   );
 
   if (index === -1) {
-    return res.status(404).json({ message: "Student not found" });
+    return res.status(404).json({
+      status: "error",
+      message: `No student found with ID ${id}`
+    });
   }
 
   const updatedStudent = {
@@ -183,9 +211,14 @@ app.put("/api/students/:id", (req, res) => {
 
   mockStudents[index] = updatedStudent;
 
-  res.json(updatedStudent);
+  res.json({
+    status: "success",
+    message: "Student updated successfully",
+    data: updatedStudent
+  });
 
 });
+
 
 // PATCH
 
@@ -194,20 +227,27 @@ app.patch("/api/students/:id", (req, res) => {
   const id = Number(req.params.id);
 
   if (isNaN(id)) {
-    return res.status(400).json({ message: "Invalid student ID" });
+    return res.status(400).json({
+      status: "error",
+      message: "Student ID must be a number"
+    });
   }
 
   const student = mockStudents.find((s) => s.id === id);
 
   if (!student) {
-    return res.status(404).json({ message: "Student not found" });
+    return res.status(404).json({
+      status: "error",
+      message: `No student found with ID ${id}`
+    });
   }
 
   const { username, course, module } = req.body;
 
   if (username !== undefined && typeof username !== "string") {
     return res.status(400).json({
-      message: "Username must be a string"
+      status: "error",
+      message: "Username must be text"
     });
   }
 
@@ -215,21 +255,26 @@ app.patch("/api/students/:id", (req, res) => {
   if (course !== undefined) student.course = course;
   if (module !== undefined) student.module = module;
 
-  res.json(student);
+  res.json({
+    status: "success",
+    message: "Student updated successfully",
+    data: student
+  });
 
 });
 
 
-// =====================
 // DELETE
-// =====================
 
 app.delete("/api/students/:id", (req, res) => {
 
   const id = Number(req.params.id);
 
   if (isNaN(id)) {
-    return res.status(400).json({ message: "Invalid student ID" });
+    return res.status(400).json({
+      status: "error",
+      message: "Student ID must be a number"
+    });
   }
 
   const index = mockStudents.findIndex(
@@ -237,26 +282,42 @@ app.delete("/api/students/:id", (req, res) => {
   );
 
   if (index === -1) {
-    return res.status(404).json({ message: "Student not found" });
+    return res.status(404).json({
+      status: "error",
+      message: `No student found with ID ${id}`
+    });
   }
 
   const deletedStudent = mockStudents.splice(index, 1);
 
-  res.json(deletedStudent[0]);
+  res.json({
+    status: "success",
+    message: "Student deleted successfully",
+    data: deletedStudent[0]
+  });
 
 });
+
 
 // HEALTH CHECK
 
 app.get("/", (req, res) => {
-  res.json({ status: "API running" });
+  res.json({
+    status: "success",
+    message: "Student API is running"
+  });
 });
+
 
 // GLOBAL 404 HANDLER
 
 app.use((req, res) => {
-  res.status(404).json({ message: "Route not found" });
+  res.status(404).json({
+    status: "error",
+    message: "The requested endpoint does not exist"
+  });
 });
+
 
 // START SERVER
 
