@@ -10,4 +10,4 @@
 <li>Fixed bugs and removed index.mjs and old src folder</li>
 </ul>
 
-<p>For next step move to step013</p>
+<p>For finished project return to main</p>
