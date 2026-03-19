@@ -10,12 +10,15 @@ import {
 
 const router = express.Router();
 
+import { authMiddleware } from "../middleware/auth.middleware.js";
+
 router.get ("/", getStudents);
+router.post ("/", authMiddleware, createStudent);
+
 router.get ("/:id", getStudentById);
-router.post ("/", createStudent);
-router.put ("/:id", updateStudent);
-router.patch ("/:id", patchStudent);
-router.delete ("/:id", deleteStudent);
+router.put ("/:id", authMiddleware, updateStudent);
+router.patch ("/:id", authMiddleware, patchStudent);
+router.delete ("/:id", authMiddleware, deleteStudent);
 
 export default router;
 

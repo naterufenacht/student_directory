@@ -1,10 +1,13 @@
 <h1>Student Directory API</h1>
 
-<h2>Changes for step011</h2>
+<h2>Changes for step012</h2>
 
 <ul>
-<li>Moved index.mjs into src-old (temporary)and created a new src folder</li>
-<li>Broke up index.mjs into seperate files and folders</li>
+<li>Added Authentication middleware</li>
+<li>Added Rate Limit middleware</li>
+<li>Tested GET POST PATCH DELETE in Postman with sucess</li>
+<li>Tested Auth and Rate Limit in Postman with sucess</li>
+<li>Fixed bugs and removed index.mjs and old src folder</li>
 </ul>
 
-<p>For next step move to step012</p>
+<p>For next step move to step013</p>

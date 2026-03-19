@@ -90,34 +90,7 @@ export const getStudentById = (req, res) => {
 
 //POST
 export const createStudent = (req, res) => {
-    const paramId = Number(req.params.id);
-
-  if (isNaN(paramId)) {
-    return res.status(400).json({
-      status: "error",
-      message: "Student ID must be a number"
-    });
-  }
-
-  const student = mockStudents.find((s) => s.id === paramId);
-
-  if (!student) {
-    return res.status(404).json({
-      status: "error",
-      message: `No student found with ID ${paramId}`
-    });
-  }
-
-  res.json({
-    status: "success",
-    message: "Student found",
-    data: student
-  });
-};
-
-//PUT
-export const updateStudent = (req, res) => {
-    const { username, course, module } = req.body;
+  const { username, course, module } = req.body;
 
   if (!username || !course || !module) {
     return res.status(400).json({
@@ -126,23 +99,7 @@ export const updateStudent = (req, res) => {
     });
   }
 
-  if (typeof username !== "string") {
-    return res.status(400).json({
-      status: "error",
-      message: "Username must be text"
-    });
-  }
-
-  const modulePattern = /^[A-Z][0-9]{3}$/;
-
-  if (!modulePattern.test(module)) {
-    return res.status(400).json({
-      status: "error",
-      message: "Module must look like A001 (one letter and three numbers)"
-    });
-  }
-
-  const newId = Math.max(...mockStudents.map((s) => s.id)) + 1;
+  const newId = Math.max(...mockStudents.map(s => s.id)) + 1;
 
   const newStudent = {
     id: newId,
@@ -157,6 +114,39 @@ export const updateStudent = (req, res) => {
     status: "success",
     message: "Student created successfully",
     data: newStudent
+  });
+};
+
+//PUT
+export const updateStudent = (req, res) => {
+  const id = Number(req.params.id);
+
+  if (isNaN(id)) {
+    return res.status(400).json({
+      status: "error",
+      message: "Student ID must be a number"
+    });
+  }
+
+  const index = mockStudents.findIndex(s => s.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({
+      status: "error",
+      message: `No student found with ID ${id}`
+    });
+  }
+
+  const { username, course, module } = req.body;
+
+  const updatedStudent = { id, username, course, module };
+
+  mockStudents[index] = updatedStudent;
+
+  res.json({
+    status: "success",
+    message: "Student updated successfully",
+    data: updatedStudent
   });
 };
 

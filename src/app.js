@@ -1,9 +1,13 @@
 import express from "express";
-import studentRoutes from "./routes/students.js";
+import studentRoutes from "./routes/students.routes.js";
+import { apiLimiter } from "./middleware/rateLimit.middleware.js";
+import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
 
 app.use(express.json()); // middleware for POST/PUT/PATCH
+app.use("/api", apiLimiter); // apply rate limiting to all API routes
+app.use("/api/auth", authRoutes); // auth routes
 
 //routes
 app.use("/api/students", studentRoutes);
