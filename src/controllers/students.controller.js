@@ -1,236 +1,225 @@
-import mockStudents from "../data/students.js";
+import Student from "../models/student.js";
 
-//GET ALL
-export const getStudents = (req, res) => {
+// =========================
+// GET ALL (with filtering + sorting)
+// =========================
+export const getStudents = async (req, res) => {
+  try {
     const { username, course, module, sort } = req.query;
 
-  const filteredStudents = mockStudents.filter((student) => {
+    let query = {};
 
-    if (
-      username &&
-      !student.username.toLowerCase().includes(username.toLowerCase())
-    ) return false;
+    // Filtering (case-insensitive)
+    if (username) {
+      query.username = { $regex: username, $options: "i" };
+    }
 
-    if (
-      course &&
-      !student.course.toLowerCase().includes(course.toLowerCase())
-    ) return false;
+    if (course) {
+      query.course = { $regex: course, $options: "i" };
+    }
 
-    if (
-      module &&
-      !student.module.toLowerCase().includes(module.toLowerCase())
-    ) return false;
+    if (module) {
+      query.module = { $regex: module, $options: "i" };
+    }
 
-    return true;
+    // Sorting
+    const validSortFields = ["username", "course", "module"];
+    let sortOption = {};
 
-  });
+    if (sort) {
+      if (!validSortFields.includes(sort)) {
+        return res.status(400).json({
+          status: "error",
+          message: "You can only sort by username, course, or module",
+        });
+      }
+      sortOption[sort] = 1; // ascending
+    }
 
+    const students = await Student.find(query).sort(sortOption);
 
-  const validSortFields = ["username", "course", "module"];
-
-  if (sort && !validSortFields.includes(sort)) {
-    return res.status(400).json({
+    res.json({
+      status: "success",
+      message: "Students retrieved successfully",
+      results: students.length,
+      data: students,
+    });
+  } catch (error) {
+    res.status(500).json({
       status: "error",
-      message: "You can only sort by username, course, or module"
+      message: error.message,
     });
   }
+};
 
+// =========================
+// GET BY ID
+// =========================
+export const getStudentById = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-  if (sort === "username") {
-    filteredStudents.sort((a, b) =>
-      a.username.localeCompare(b.username)
+    const student = await Student.findById(id);
+
+    if (!student) {
+      return res.status(404).json({
+        status: "error",
+        message: "Student not found",
+      });
+    }
+
+    res.json({
+      status: "success",
+      message: "Student found",
+      data: student,
+    });
+  } catch (error) {
+    res.status(400).json({
+      status: "error",
+      message: "Invalid ID format",
+    });
+  }
+};
+
+// =========================
+// CREATE
+// =========================
+export const createStudent = async (req, res) => {
+  try {
+    const { username, course, module } = req.body;
+
+    if (!username || !course || !module) {
+      return res.status(400).json({
+        status: "error",
+        message: "Please provide username, course, and module",
+      });
+    }
+
+    const newStudent = await Student.create({
+      username,
+      course,
+      module,
+    });
+
+    res.status(201).json({
+      status: "success",
+      message: "Student created successfully",
+      data: newStudent,
+    });
+  } catch (error) {
+    res.status(400).json({
+      status: "error",
+      message: error.message,
+    });
+  }
+};
+
+// =========================
+// UPDATE (PUT - FULL REPLACE)
+// =========================
+export const updateStudent = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const { username, course, module } = req.body;
+
+    if (!username || !course || !module) {
+      return res.status(400).json({
+        status: "error",
+        message: "PUT requires all fields",
+      });
+    }
+
+    const updatedStudent = await Student.findByIdAndUpdate(
+      id,
+      { username, course, module },
+      {
+        new: true,
+        runValidators: true,
+      }
     );
-  }
 
-  if (sort === "course") {
-    filteredStudents.sort((a, b) =>
-      a.course.localeCompare(b.course)
+    if (!updatedStudent) {
+      return res.status(404).json({
+        status: "error",
+        message: "Student not found",
+      });
+    }
+
+    res.json({
+      status: "success",
+      message: "Student fully updated",
+      data: updatedStudent,
+    });
+  } catch (error) {
+    res.status(400).json({
+      status: "error",
+      message: "Invalid ID",
+    });
+  }
+};
+
+// =========================
+// PATCH (PARTIAL UPDATE)
+// =========================
+export const patchStudent = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const updatedStudent = await Student.findByIdAndUpdate(
+      id,
+      req.body,
+      {
+        new: true,
+        runValidators: true,
+      }
     );
-  }
 
-  if (sort === "module") {
-    filteredStudents.sort((a, b) =>
-      a.module.localeCompare(b.module)
-    );
-  }
+    if (!updatedStudent) {
+      return res.status(404).json({
+        status: "error",
+        message: "Student not found",
+      });
+    }
 
-  res.json({
-    status: "success",
-    message: "Students retrieved successfully",
-    data: filteredStudents
-  });
+    res.json({
+      status: "success",
+      message: "Student partially updated",
+      data: updatedStudent,
+    });
+  } catch (error) {
+    res.status(400).json({
+      status: "error",
+      message: "Invalid ID",
+    });
+  }
 };
 
-//GET BY ID
-export const getStudentById = (req, res) => {
-    const paramId = Number(req.params.id);
+// =========================
+// DELETE
+// =========================
+export const deleteStudent = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-  if (isNaN(paramId)) {
-    return res.status(400).json({
+    const deletedStudent = await Student.findByIdAndDelete(id);
+
+    if (!deletedStudent) {
+      return res.status(404).json({
+        status: "error",
+        message: "Student not found",
+      });
+    }
+
+    res.json({
+      status: "success",
+      message: "Student deleted successfully",
+      data: deletedStudent,
+    });
+  } catch (error) {
+    res.status(400).json({
       status: "error",
-      message: "Student ID must be a number"
+      message: "Invalid ID",
     });
   }
-
-  const student = mockStudents.find((s) => s.id === paramId);
-
-  if (!student) {
-    return res.status(404).json({
-      status: "error",
-      message: `No student found with ID ${paramId}`
-    });
-  }
-
-  res.json({
-    status: "success",
-    message: "Student found",
-    data: student
-  });
-};
-
-//POST
-export const createStudent = (req, res) => {
-  const { username, course, module } = req.body;
-
-  if (!username || !course || !module) {
-    return res.status(400).json({
-      status: "error",
-      message: "Please provide username, course, and module"
-    });
-  }
-
-  const newId = Math.max(...mockStudents.map(s => s.id)) + 1;
-
-  const newStudent = {
-    id: newId,
-    username,
-    course,
-    module
-  };
-
-  mockStudents.push(newStudent);
-
-  res.status(201).json({
-    status: "success",
-    message: "Student created successfully",
-    data: newStudent
-  });
-};
-
-//PUT
-export const updateStudent = (req, res) => {
-  const id = Number(req.params.id);
-
-  if (isNaN(id)) {
-    return res.status(400).json({
-      status: "error",
-      message: "Student ID must be a number"
-    });
-  }
-
-  const index = mockStudents.findIndex(s => s.id === id);
-
-  if (index === -1) {
-    return res.status(404).json({
-      status: "error",
-      message: `No student found with ID ${id}`
-    });
-  }
-
-  const { username, course, module } = req.body;
-
-  const updatedStudent = { id, username, course, module };
-
-  mockStudents[index] = updatedStudent;
-
-  res.json({
-    status: "success",
-    message: "Student updated successfully",
-    data: updatedStudent
-  });
-};
-
-//PATCH
-export const patchStudent = (req, res) => {
-    const id = Number(req.params.id);
-
-  if (isNaN(id)) {
-    return res.status(400).json({
-      status: "error",
-      message: "Student ID must be a number"
-    });
-  }
-
-  const student = mockStudents.find((s) => s.id === id);
-
-  if (!student) {
-    return res.status(404).json({
-      status: "error",
-      message: `No student found with ID ${id}`
-    });
-  }
-
-  const { username, course, module } = req.body;
-
-  if (username !== undefined && typeof username !== "string") {
-    return res.status(400).json({
-      status: "error",
-      message: "Username must be text"
-    });
-  }
-
-  if (username !== undefined) student.username = username;
-  if (course !== undefined) student.course = course;
-  if (module !== undefined) student.module = module;
-
-  res.json({
-    status: "success",
-    message: "Student updated successfully",
-    data: student
-  });
-};
-
-//DELETE
-export const deleteStudent = (req, res) => {
-    const id = Number(req.params.id);
-
-  if (isNaN(id)) {
-    return res.status(400).json({
-      status: "error",
-      message: "Student ID must be a number"
-    });
-  }
-
-  const index = mockStudents.findIndex(
-    (student) => student.id === id
-  );
-
-  if (index === -1) {
-    return res.status(404).json({
-      status: "error",
-      message: `No student found with ID ${id}`
-    });
-  }
-
-  const deletedStudent = mockStudents.splice(index, 1);
-
-  res.json({
-    status: "success",
-    message: "Student deleted successfully",
-    data: deletedStudent[0]
-  });
-};
-
-// middleware/validateStudent.js
-export const validateStudent = (req, res, next) => {
-  const { username, course, module } = req.body;
-
-  if (!username || !course || !module) {
-    return res.status(400).json({
-      status: "error",
-      message: "Missing required fields"
-    });
-  }
-
-  next();
 };

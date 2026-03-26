@@ -7,19 +7,24 @@ import {
     patchStudent,
     deleteStudent
 } from "../controllers/students.controller.js";
+import { authMiddleware } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-import { authMiddleware } from "../middleware/auth.middleware.js";
+// =========================
+// PUBLIC ROUTES
+// =========================
+router.get("/", getStudents);
+router.get("/:id", getStudentById);
 
-router.get ("/", getStudents);
-router.post ("/", authMiddleware, createStudent);
+// =========================
+// PROTECTED ROUTES
+// =========================
+router.use(authMiddleware);
 
-router.get ("/:id", getStudentById);
-router.put ("/:id", authMiddleware, updateStudent);
-router.patch ("/:id", authMiddleware, patchStudent);
-router.delete ("/:id", authMiddleware, deleteStudent);
+router.post("/", createStudent);
+router.put("/:id", updateStudent);
+router.patch("/:id", patchStudent);
+router.delete("/:id", deleteStudent);
 
 export default router;
-
-//No logic here only wiring up the routes to the controller functions    
